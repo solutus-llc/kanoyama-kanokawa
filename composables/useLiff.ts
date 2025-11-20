@@ -24,7 +24,11 @@ export const useLiff = () => {
         
         console.log('LIFF initialized successfully')
       } catch (error) {
-        console.error('LIFF initialization failed:', error)
+        if (error.message && error.message.includes('channel not found')) {
+          console.warn("LIFF initialization failed: 'channel not found'. This is expected if NUXT_PUBLIC_LIFF_ID is not set. Using fallback demo user.")
+        } else {
+          console.error('LIFF initialization failed:', error)
+        }
         // LIFF環境でない場合のフォールバック
         isLiffReady.value = true
         isLoggedIn.value = true
