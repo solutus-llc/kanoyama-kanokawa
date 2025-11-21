@@ -5,7 +5,7 @@ export const useRealProductScraper = () => {
   const lastScrapingTime = ref(0)
   
   // CORS プロキシサービス（本番環境では独自のプロキシサーバーを使用することを推奨）
-  const corsProxyUrl = 'https://api.allorigins.win/get?url='
+  const corsProxyUrl = 'https://thingproxy.freeboard.io/fetch/'
   
   const furusatoTaxBaseUrl = 'https://www.furusato-tax.jp'
   const searchUrl = `${furusatoTaxBaseUrl}/search?header=1&limit=30&page=`
@@ -58,7 +58,7 @@ export const useRealProductScraper = () => {
     
     while (collectedProducts < targetCount && currentPage <= 1000) {
       try {
-        const pageUrl = encodeURIComponent(`${searchUrl}${currentPage}`)
+        const pageUrl = `${searchUrl}${currentPage}`
         const proxyUrl = `${corsProxyUrl}${pageUrl}`
         
         console.log(`ページ ${currentPage} をスクレイピング中...`)
@@ -70,8 +70,12 @@ export const useRealProductScraper = () => {
           continue
         }
         
-        const data = await response.json()
-        const htmlContent = data.contents
+        const htmlContent = await response.text()
+        if (!htmlContent || htmlContent.length < 500) {
+          console.warn(`ページ ${currentPage} から有効なコンテンツを取得できませんでした。スキップします。`)
+          currentPage++
+          continue
+        }
         
         const products = extractProductsFromHtml(htmlContent, existingProductNames)
         
